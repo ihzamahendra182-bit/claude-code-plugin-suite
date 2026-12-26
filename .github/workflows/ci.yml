@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test status line output
+        run: |
+          OUTPUT=$(node status-line/bounty-status-line.js)
+          if echo "$OUTPUT" | grep -q "Bids:"; then
+            echo "✅ Status line working: $OUTPUT"
+          else
+            echo "❌ Status line output unexpected: $OUTPUT"
+            exit 1
+          fi
+
+      - name: Test notification hook
+        run: |
+          OUTPUT=$(node hooks/bounty-notification.js "test_event" "test message")
+          if echo "$OUTPUT" | grep -q "BOUNTY NOTIFICATION"; then
+            echo "✅ Notification hook working"
+          else
+            echo "❌ Notification hook output unexpected"
+            exit 1
+          fi
+
+      - name: Test pre-commit hook (no secrets in repo)
+        run: |
+          # Create a temp git repo to test hook
+          TMPDIR=$(mktemp -d)
+          cd "$TMPDIR"
+          git init
+          cp /c/Users/ihza\ mahendra/demo-projects/claude-code-plugin-suite/hooks/pre-commit-security.js .git/hooks/pre-commit
+          echo "test content" > test.txt
+          git add test.txt
+          RESULT=$(git commit -m "test" 2>&1 || true)
+          if echo "$RESULT" | grep -q "no secrets found"; then
+            echo "✅ Pre-commit hook working"
+          else
+            echo "❌ Pre-commit hook failed: $RESULT"
+            exit 1
+          fi
+
+      - name: Lint (basic syntax check)
+        run: |
+          node --check hooks/pre-commit-security.js
+          node --check hooks/bounty-notification.js
+          node --check status-line/bounty-status-line.js
