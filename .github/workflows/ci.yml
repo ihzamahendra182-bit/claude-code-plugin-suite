@@ -52,6 +52,7 @@ jobs:
           git config user.email "ci@smokey.local"
           git config user.name "CI"
           cp ${{ github.workspace }}/hooks/pre-commit-security.js .git/hooks/pre-commit
+          chmod +x .git/hooks/pre-commit
           echo "test content" > test.txt
           git add test.txt
           RESULT=$(git commit -m "test" 2>&1 || true)
