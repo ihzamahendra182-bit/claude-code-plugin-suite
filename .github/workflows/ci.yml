@@ -49,7 +49,9 @@ jobs:
           TMPDIR=$(mktemp -d)
           cd "$TMPDIR"
           git init
-          cp /c/Users/ihza\ mahendra/demo-projects/claude-code-plugin-suite/hooks/pre-commit-security.js .git/hooks/pre-commit
+          git config user.email "ci@smokey.local"
+          git config user.name "CI"
+          cp ${{ github.workspace }}/hooks/pre-commit-security.js .git/hooks/pre-commit
           echo "test content" > test.txt
           git add test.txt
           RESULT=$(git commit -m "test" 2>&1 || true)

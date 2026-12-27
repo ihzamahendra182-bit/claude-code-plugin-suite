@@ -2,7 +2,7 @@
   "name": "claude-code-plugin-suite",
   "version": "1.0.0",
   "description": "Claude Code plugin suite — custom theme, bounty status line, pre-commit hooks, and notification bands for bounty hunters.",
-  "main": "index.js",
+  "main": "install.js",
   "scripts": {
     "install": "node install.js"
   },
